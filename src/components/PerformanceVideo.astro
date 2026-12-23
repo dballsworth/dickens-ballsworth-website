@@ -5,6 +5,7 @@ interface Props {
   video: Performance;
   featured?: boolean;
   compact?: boolean;
+  portrait?: boolean;
   playback?: 'cover' | 'embed';
   previewClip?: string;
 }
@@ -22,7 +23,7 @@ if (video.provider === 'vimeo') {
 }
 ---
 <figure>
-  <div class="player" data-provider={previewClip ? 'preview' : video.provider}>
+  <div class:list={["player", {portrait: Astro.props.portrait}]} data-provider={previewClip ? 'preview' : video.provider}>
     {previewClip ? (
       <video controls playsinline preload="none" src={previewClip + '.mp4'} poster={video.poster} aria-label={title}>
         <track kind="captions" src={previewClip + '.vtt'} srclang="en" label="English" />
@@ -158,6 +159,8 @@ if (video.provider === 'vimeo') {
 </script>
 <style>
   .player { position: relative; aspect-ratio: 16 / 9; background: #161317; }
+  .player.portrait { aspect-ratio: 9 / 16; }
+  .portrait .play { width: 3.4rem; align-self: end; margin-bottom: 1.1rem; }
   .cover:not([hidden]) { display: grid; position: absolute; inset: 0; width: 100%; height: 100%; place-items: center; overflow: hidden; background: #161317; }
   .cover img { width: 100%; height: 100%; position: absolute; object-fit: cover; }
   .play { position: relative; display: grid; place-items: center; width: clamp(3.5rem, 6vw, 5rem); aspect-ratio: 1; border-radius: 50%; color: white; background: #bd266c; box-shadow: 0 3px 22px #0005; }

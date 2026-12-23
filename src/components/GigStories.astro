@@ -1,0 +1,73 @@
+---
+import { underPressure, firework } from '../data/performances';
+import PerformanceVideo from './PerformanceVideo.astro';
+
+const stories = [
+  {
+    key: 'park',
+    event: 'Killens Pond State Park',
+    title: 'One very familiar bass line',
+    copy: 'The crowd brought lawn chairs. We brought our PA and the opening riff of “Under Pressure” to the Delaware State Parks Summer Concert Series. Our favorite encore? An invitation to come back.',
+    booking: 'Book a festival or concert',
+    video: underPressure,
+  },
+  {
+    key: 'party',
+    event: 'Private birthday party',
+    title: 'Baby, you’re a firework',
+    copy: 'Joe should have a birthday more often. We played Katy Perry’s “Firework” while actual fireworks lit up the backyard. Good luck topping that with candles.',
+    booking: 'Book a private party',
+    video: firework,
+  },
+];
+---
+<section id="gig-stories" aria-labelledby="stories-title">
+  <div class="container">
+    <p class="kicker">From state parks to backyard blowouts</p>
+    <h2 id="stories-title">You had to be there<span>.</span></h2>
+    <div class="gigs">
+      {stories.map(({ key, event, title, copy, booking, video }) => (
+        <article aria-labelledby={key + '-title'}>
+          <div class="footage">
+            <PerformanceVideo video={video} portrait compact />
+          </div>
+          <div class="details">
+            <p class="event">{event}</p>
+            <h3 id={key + '-title'}>{title}</h3>
+            <p>{copy}</p>
+            <a href="/lets-talk/#booking">{booking} <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  section { background: var(--ink); color: white; padding-block: clamp(2.5rem, 5vw, 4.5rem); scroll-margin-top: 6rem; }
+  .kicker, h2 span, .event { color: var(--accent); }
+  .kicker::before { flex-shrink: 0; }
+  h2 { text-align: left; color: white; font-size: clamp(1.8rem, 4.2vw, 3.6rem); line-height: 1.05; letter-spacing: -.045em; margin: 1rem 0 2rem; }
+  .gigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); }
+  article { display: grid; grid-template-columns: 42% 1fr; gap: 1.25rem clamp(1rem, 2vw, 1.75rem); align-items: center; }
+  .footage { min-width: 0; }
+  .event { font-size: .74rem; font-weight: bold; text-transform: uppercase; letter-spacing: .1em; }
+  .details { font-size: 1rem; }
+  h3 { margin: .65rem 0 .8rem; color: white; font-size: clamp(1.28rem, 1.8vw, 1.55rem); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+  .details a { display: inline-block; color: var(--accent); font-weight: bold; padding-block: .65rem; margin-top: .55rem; text-decoration: underline; text-underline-offset: .25em; }
+  .details a:is(:hover, :focus-visible) { color: white; }
+  @media (max-width: 1050px) {
+    .gigs { grid-template-columns: 1fr; }
+    article { grid-template-columns: clamp(12rem, 31%, 15rem) 1fr; align-content: center; }
+    article + article { border-top: 1px solid #64525c; padding-top: 2rem; }
+  }
+  @media (max-width: 640px) {
+    article { grid-template-columns: 1fr; gap: 1rem; }
+    .details { display: contents; }
+    .event { grid-row: 1; }
+    h3 { grid-row: 2; margin: -.45rem 0 0; }
+    .details a { justify-self: start; margin-top: -.75rem; }
+    .footage { grid-row: 3; width: min(100%, 17rem); justify-self: center; }
+    .kicker { font-size: .73rem; letter-spacing: .1em; }
+    .kicker::before { width: 1.6rem; }
+  }
+</style>
