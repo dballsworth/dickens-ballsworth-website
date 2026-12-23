@@ -3,8 +3,8 @@ import '../styles/variables.css';
 import '../styles/global.css';
 
 const pageTitle = "Dickens & Ballsworth";
-const pageDescription = "Links to all our social media, shows, and more!";
-const siteUrl = 'https://dickensandballsworth.com';
+const pageDescription = "Find Dickens & Ballsworth show dates, social profiles, press kit and booking information.";
+const siteUrl = Astro.site!.origin;
 ---
 
 <!DOCTYPE html>
@@ -12,6 +12,8 @@ const siteUrl = 'https://dickensandballsworth.com';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {import.meta.env.PUBLIC_REVIEW_BUILD && <meta name="robots" content="noindex, nofollow" />}
+  <link rel="canonical" href={new URL('/splash/', Astro.site)}>
   <title>{pageTitle}</title>
   <meta name="description" content={pageDescription}>
 
@@ -20,7 +22,7 @@ const siteUrl = 'https://dickensandballsworth.com';
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={pageDescription}>
   <meta property="og:image" content={`${siteUrl}/images/hero-main.jpg`}>
-  <meta property="og:url" content={`${siteUrl}/splash`}>
+  <meta property="og:url" content={`${siteUrl}/splash/`}>
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png">
@@ -40,11 +42,12 @@ const siteUrl = 'https://dickensandballsworth.com';
         <a href="https://www.facebook.com/dickensandballsworth" class="splash-btn" target="_blank" rel="noopener noreferrer">
           Facebook
         </a>
-        <a href="/dates-and-shows" class="splash-btn">
+        <a href="/dates-and-shows/" class="splash-btn">
           Dates & Shows
         </a>
-        <a href="/lets-talk" class="splash-btn">
-          Contact Us
+        <a href="/press-kit/" class="splash-btn">Press Kit</a>
+        <a href="/lets-talk/" class="splash-btn">
+          Book the Band
         </a>
         <a href="https://www.venmo.com/u/edalessio" class="splash-btn" target="_blank" rel="noopener noreferrer">
           Venmo Us
@@ -53,7 +56,7 @@ const siteUrl = 'https://dickensandballsworth.com';
     </div>
 
     <footer class="splash-footer">
-      <p>Copyright © 2026 Dickens & Ballsworth - All Rights Reserved</p>
+      <p>Copyright © {new Date().getFullYear()} Dickens & Ballsworth - All Rights Reserved</p>
     </footer>
   </main>
 </body>
@@ -98,21 +101,21 @@ const siteUrl = 'https://dickensandballsworth.com';
     font-family: var(--font-primary);
     font-size: 1rem;
     color: var(--color-text-body);
-    margin: 0 0 var(--space-3xl);
+    margin: 0 0 1.5rem;
   }
 
   .splash-links {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: .75rem;
     width: 100%;
   }
 
   .splash-btn {
     display: block;
     width: 100%;
-    padding: var(--space-lg) var(--space-xl);
-    background-color: var(--color-brand-pink);
+    padding: 1rem 2rem;
+    background-color: var(--berry);
     color: var(--color-white);
     font-family: var(--font-primary);
     font-size: 1.125rem;
@@ -153,7 +156,7 @@ const siteUrl = 'https://dickensandballsworth.com';
     }
 
     .splash-btn {
-      padding: var(--space-md) var(--space-lg);
+      padding: 1rem 1.5rem;
       font-size: 1rem;
     }
   }

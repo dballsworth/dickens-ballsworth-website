@@ -1,5 +1,8 @@
 :root {
   /* Brand Colors */
+  --ink: #161317;
+  --accent: #ff81b8;
+  --berry: #a3215e;
   --color-brand-pink: #DA4A8E;
   --color-white: #FFFFFF;
   --color-off-white: #F6F6F6;
@@ -36,8 +39,8 @@
   --section-spacing: var(--space-3xl);
 
   /* Grid */
-  --gallery-columns: 3;
-  --gallery-gap: var(--space-md);
+  --gallery-columns: 4;
+  --gallery-gap: 1rem;
 
   /* Transitions */
   --transition-fast: 150ms ease;
@@ -57,7 +60,6 @@
 
 @media (max-width: 480px) {
   :root {
-    --gallery-columns: 1;
     --content-padding: var(--space-sm);
   }
 }

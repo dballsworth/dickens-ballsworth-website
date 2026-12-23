@@ -1,160 +1,95 @@
-import ical from 'node-ical';
 import IcalExpander from 'ical-expander';
-import { formatDate, formatTimeRange } from './dateFormat';
+import sanitizeHtml from 'sanitize-html';
+import { formatTimeRange } from './dateFormat';
 import type { CalendarEvent } from './types';
 
 const CALENDAR_URL = 'https://calendar.google.com/calendar/ical/dickensandballsworth%40gmail.com/public/basic.ics';
+const HOUR = 3_600_000;
+const easternDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' });
 
-// In-memory cache for server-side rendering
-let cachedEvents: CalendarEvent[] | null = null;
-let cacheTime: number = 0;
-const CACHE_TTL = 60 * 60 * 1000; // 1 hour in ms
+type Schedule = {
+  events: CalendarEvent[];
+  status: 'current' | 'stale' | 'unavailable';
+};
 
-export async function fetchCalendarEvents(): Promise<CalendarEvent[]> {
-  // Return cached data if fresh
-  const now = Date.now();
-  if (cachedEvents && (now - cacheTime) < CACHE_TTL) {
-    return cachedEvents;
+let cache: { events: CalendarEvent[]; time: number } | undefined;
+let pending: Promise<Schedule> | undefined;
+
+function upcoming(events: CalendarEvent[], now: Date) {
+  return events.filter(event => event.allDay
+    ? event.endDate > easternDay.format(now)
+    : Date.parse(event.endDate) > now.getTime());
+}
+
+export async function fetchCalendarEvents(): Promise<Schedule> {
+  const now = new Date();
+  if (cache && now.getTime() - cache.time < HOUR) {
+    return { status: 'current', events: upcoming(cache.events, now) };
   }
+  // Concurrent requests on the same Netlify instance share a single refresh.
+  pending ??= refresh().finally(() => { pending = undefined; });
+  return pending;
+}
 
+async function refresh(): Promise<Schedule> {
   try {
-    // Parse with node-ical first to get the base event data (includes venue info)
-    const parsedEvents = await ical.async.fromURL(CALENDAR_URL);
-    const eventDataMap = new Map();
-
-    // Store venue/location/description data from each event by UID
-    for (const key in parsedEvents) {
-      const evt = parsedEvents[key];
-      if (evt.type === 'VEVENT' && evt.uid) {
-        eventDataMap.set(evt.uid, {
-          location: evt.location || '',
-          summary: evt.summary || '',
-          description: evt.description || ''
-        });
-      }
-    }
-
-    // Fetch ICS again for ical-expander
-    const response = await fetch(CALENDAR_URL);
-    const icsText = await response.text();
-
-    // Use ical-expander to expand recurring events
-    const expander = new IcalExpander({ ics: icsText, maxIterations: 100 });
-    const now = new Date();
-    const oneYearFromNow = new Date();
-    oneYearFromNow.setFullYear(now.getFullYear() + 1);
-
-    const expanded = expander.between(now, oneYearFromNow);
-    const calendarEvents: CalendarEvent[] = [];
-
-    // Process events
-    for (const evt of expanded.events) {
-      const event = processExpandedEvent(evt, eventDataMap);
-      if (event) calendarEvents.push(event);
-    }
-
-    // Process recurring occurrences
-    for (const occurrence of expanded.occurrences) {
-      const event = processExpandedEvent(occurrence, eventDataMap);
-      if (event) calendarEvents.push(event);
-    }
-
-    // Sort by start date
-    calendarEvents.sort((a, b) =>
-      new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
-    );
-
-    // Update cache
-    cachedEvents = calendarEvents;
-    cacheTime = Date.now();
-
-    return calendarEvents;
+    const response = await fetch(CALENDAR_URL, { signal: AbortSignal.timeout(6000) });
+    if (!response.ok) throw new Error(`Calendar HTTP ${response.status}`);
+    const events = parseCalendar(await response.text(), new Date());
+    cache = { events, time: Date.now() };
+    return { status: 'current', events };
   } catch (error) {
-    console.error('Error fetching calendar:', error);
-    // Return stale cache if available, otherwise empty array
-    return cachedEvents || [];
+    console.error('Calendar refresh failed', error instanceof Error ? error.name : 'Unknown error');
+    const events = cache && Date.now() - cache.time < 24 * HOUR
+      ? upcoming(cache.events, new Date()) : [];
+    return { status: events.length ? 'stale' : 'unavailable', events };
   }
 }
 
-function processExpandedEvent(evt: any, eventDataMap: Map<string, any>): CalendarEvent | null {
-  try {
-    // Get dates
-    const startDate = evt.startDate?.toJSDate ? evt.startDate.toJSDate() : new Date(evt.startDate);
-    const endDate = evt.endDate?.toJSDate ? evt.endDate.toJSDate() : new Date(evt.endDate);
-
-    // Get UID to lookup event data
-    let uid = '';
-    if (evt.uid) {
-      uid = evt.uid;
-    } else if (evt.item && evt.item.uid) {
-      // ical-expander puts the base event in 'item' property
-      uid = evt.item.uid;
-    } else if (evt.component) {
-      uid = String(evt.component.getFirstPropertyValue('uid') || '');
-    }
-
-    // Get location, summary, and description from the event data map (from node-ical)
-    let location = '';
-    let summary = '';
-    let description = '';
-
-    if (uid && eventDataMap.has(uid)) {
-      const eventData = eventDataMap.get(uid);
-      location = eventData.location;
-      summary = eventData.summary;
-      description = stripGoogleMeetInfo(eventData.description);
-    }
-
-    const [venue, address] = parseVenueAndAddress(location, summary);
-
-    return {
-      venue,
-      address,
-      location,
-      description,
-      startDate: startDate.toISOString(),
-      endDate: endDate.toISOString(),
-      formattedDate: formatDate(startDate),
-      timeRange: formatTimeRange(startDate, endDate),
-      rawEvent: evt
-    };
-  } catch (error) {
-    console.error('Error processing event:', error);
-    return null;
+export function parseCalendar(ics: string, now: Date): CalendarEvent[] {
+  if (!/^BEGIN:VCALENDAR\b/i.test(ics.trim()) || !/END:VCALENDAR$/i.test(ics.trim())) {
+    throw new Error('Incomplete calendar');
   }
-}
-
-function stripGoogleMeetInfo(description: string): string {
-  if (!description) return '';
-
-  // Remove Google Meet links and related text
-  let cleaned = description
-    // Remove Google Meet URLs
-    .replace(/https?:\/\/meet\.google\.com\/[^\s]*/gi, '')
-    // Remove Google Meet support URLs
-    .replace(/https?:\/\/support\.google\.com\/[^\s]*/gi, '')
-    // Remove common Google Meet phrases
-    .replace(/join\s+with\s+google\s+meet:?/gi, '')
-    .replace(/learn\s+more\s+about\s+meet\s+at:?/gi, '')
-    // Clean up extra whitespace and line breaks
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  return cleaned;
-}
-
-function parseVenueAndAddress(location: string, summary: string): [string, string] {
-  // Use SUMMARY for venue name (includes emoji), parse LOCATION for address
-  const venue = summary || 'TBA';
-
-  // Parse LOCATION field for address (format: "Venue, Address, City, State, Country")
-  if (location && location.includes(',')) {
-    // Skip the first part (venue name) and use the rest as address
+  const expander = new IcalExpander({ ics, maxIterations: 5000 });
+  const until = new Date(now);
+  until.setUTCFullYear(until.getUTCFullYear() + 1);
+  // Include yesterday in the expansion so date-only events survive UTC midnight.
+  const expanded = expander.between(new Date(now.getTime() - 24 * HOUR), until);
+  const events: CalendarEvent[] = [];
+  for (const entry of [...expanded.events, ...expanded.occurrences]) {
+    // An edited occurrence carries its own venue, description and status.
+    const item = entry.item ?? entry;
+    const status = item.component.getFirstPropertyValue('status');
+    const visibility = item.component.getFirstPropertyValue('class');
+    if (status === 'CANCELLED' || visibility === 'PRIVATE' || visibility === 'CONFIDENTIAL') continue;
+    const start = entry.startDate.toJSDate();
+    const end = entry.endDate.toJSDate();
+    const allDay = entry.startDate.isDate;
+    const location = String(item.location || '');
+    const venue = String(item.summary || location || 'TBA');
     const parts = location.split(',');
-    const address = parts.slice(1).join(',').trim();
-    return [venue, address];
+    const address = parts.length > 1 && !/^\s*\d/.test(location)
+      ? parts.slice(1).join(',').trim() : location;
+    events.push({
+      venue, location, address, allDay,
+      description: cleanDescription(item.description || ''),
+      startDate: allDay ? entry.startDate.toString() : start.toISOString(),
+      endDate: allDay ? entry.endDate.toString() : end.toISOString(),
+      timeRange: allDay ? 'All day' : formatTimeRange(start, end),
+    });
   }
+  return upcoming(events, now).sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
+}
 
-  // If no comma in location, just use the venue from summary
-  return [venue, location || ''];
+function cleanDescription(description: string) {
+  return sanitizeHtml(description, {
+    allowedTags: ['a', 'strong', 'em', 'br', 'u'],
+    allowedAttributes: { a: ['href'] },
+    allowedSchemes: ['http', 'https'],
+    allowProtocolRelative: false,
+    exclusiveFilter: frame => frame.tag === 'a' && /^https?:\/\/(meet|support)\.google\.com\//i.test(frame.attribs.href || ''),
+  })
+    .replace(/https?:\/\/(meet|support)\.google\.com\/[^\s<]*/gi, '')
+    .replace(/join\s+with\s+google\s+meet:?|learn\s+more\s+about\s+meet\s+at:?/gi, '')
+    .trim();
 }

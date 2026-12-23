@@ -6,13 +6,24 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@astrojs/netlify": "^6.6.4",
-    "@netlify/functions": "^5.1.2",
-    "astro": "^5.16.15",
+    "@astrojs/netlify": "^8.3.0",
+    "@fontsource/archivo-black": "^5.3.1",
+    "@netlify/functions": "^5.3.0",
+    "@vimeo/player": "^2.30.4",
+    "astro": "^7.5.3",
     "ical-expander": "^3.2.0",
-    "node-ical": "^0.22.1"
+    "sanitize-html": "^2.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/sanitize-html": "^2.16.2",
+    "tsx": "^4.23.16"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

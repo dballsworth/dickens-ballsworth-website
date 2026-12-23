@@ -1,6 +1,8 @@
 ---
+import social from '../data/social.json';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import '@fontsource/archivo-black/latin-400.css';
 import '../styles/variables.css';
 import '../styles/global.css';
 import '../styles/components.css';
@@ -9,10 +11,26 @@ interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  videos?: Record<string, string>[];
 }
 
-const { title, description, ogImage = '/images/hero-main.jpg' } = Astro.props;
-const siteUrl = 'https://dickensandballsworth.com';
+const { title, description, videos, ogImage = '/images/hero-main.jpg' } = Astro.props;
+const siteUrl = Astro.site!.origin;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site);
+const group = {
+  '@context': 'https://schema.org',
+  '@type': 'MusicGroup',
+  '@id': new URL('/#band', Astro.site).href,
+  name: 'Dickens & Ballsworth',
+  url: Astro.site!.href,
+  description: 'Five-piece cover band for festivals, music venues, bars, corporate parties and private events in Philadelphia, Bucks County and Wilmington, Delaware.',
+  areaServed: ['Philadelphia, PA', 'Bucks County, PA', 'Wilmington, DE'],
+  genre: ['Classic rock', 'Pop', 'Disco'],
+  image: ['040', '051', '046'].map(id => new URL(`/images/gallery/gallery-${id}.jpg`, Astro.site).href),
+  logo: new URL('/images/logo.png', Astro.site).href,
+  sameAs: social.links.map(link => link.url),
+  subjectOf: videos,
+};
 const fullTitle = `${title} | Dickens & Ballsworth`;
 ---
 
@@ -22,6 +40,9 @@ const fullTitle = `${title} | Dickens & Ballsworth`;
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{fullTitle}</title>
+  <link rel="canonical" href={canonical}>
+  {import.meta.env.PUBLIC_REVIEW_BUILD && <meta name="robots" content="noindex, nofollow" />}
+  <script type="application/ld+json" set:html={JSON.stringify(group).replace(/</g, '\\u003c')} />
   <meta name="description" content={description}>
 
   <!-- Open Graph -->
@@ -29,18 +50,13 @@ const fullTitle = `${title} | Dickens & Ballsworth`;
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={description}>
   <meta property="og:image" content={`${siteUrl}${ogImage}`}>
-  <meta property="og:url" content={Astro.url}>
+  <meta property="og:url" content={canonical}>
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={fullTitle}>
   <meta name="twitter:description" content={description}>
   <meta name="twitter:image" content={`${siteUrl}${ogImage}`}>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png">
@@ -53,8 +69,9 @@ const fullTitle = `${title} | Dickens & Ballsworth`;
   <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
+  <a class="skip" href="#content">Skip to content</a>
   <Header />
-  <main>
+  <main id="content">
     <slot />
   </main>
   <Footer />

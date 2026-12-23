@@ -2,177 +2,70 @@
 interface Props {
   initialCount?: number;
 }
-
 const { initialCount = 16 } = Astro.props;
-
-// Generate array of gallery image numbers (1-70)
-const totalImages = 70;
-const initialImages = Array.from({ length: initialCount }, (_, i) => i + 1);
-
-function getImagePath(index: number): string {
-  const num = index.toString().padStart(3, '0');
-  // Check for PNG files (gallery-037, gallery-041, gallery-043, gallery-048, gallery-052, gallery-055, gallery-056, gallery-066)
-  const pngIndices = [37, 41, 43, 48, 52, 55, 56, 66];
-  const ext = pngIndices.includes(index) ? 'png' : 'jpg';
-  return `/images/gallery/gallery-${num}.${ext}`;
-}
+const photos = Object.keys(import.meta.glob('/public/images/gallery/gallery-*.{jpg,png}'))
+  .sort().map(path => path.replace(/^\/public/, ''));
 ---
 
-<section class="gallery-section bg-off-white" style="padding: var(--space-3xl) 0;">
+<section class="gallery-section bg-off-white">
   <div class="container">
-    <h2>Photo Gallery</h2>
-    <div class="gallery" id="gallery">
-      {initialImages.map((index) => (
-        <div class="gallery__item" data-index={index}>
-          <img
-            src={getImagePath(index)}
-            alt={`Dickens & Ballsworth performance ${index}`}
-            loading="lazy"
-            width="400"
-            height="300"
-            class="gallery__image"
-            data-index={index}
-          >
-        </div>
+    <h2>Photo gallery</h2>
+    <div class="gallery">
+      {photos.map((src, index) => (
+        <button type="button" class="gallery__item" hidden={index >= initialCount} aria-haspopup="dialog">
+          <img src={src} alt={`Dickens & Ballsworth live photo ${index + 1}`}
+            loading="lazy" width="400" height="300" class="gallery__image" />
+        </button>
       ))}
     </div>
-    {totalImages > initialCount && (
-      <div style="text-align: center;">
-        <button class="btn" id="show-more-btn">Show More</button>
-      </div>
-    )}
+    {photos.length > initialCount && <button type="button" class="btn" id="show-more-btn">Show more photos</button>}
   </div>
 </section>
 
-<!-- Lightbox Overlay -->
-<div class="lightbox" id="lightbox">
-  <button class="lightbox__close" aria-label="Close lightbox">&times;</button>
-  <button class="lightbox__prev" aria-label="Previous image">‹</button>
-  <button class="lightbox__next" aria-label="Next image">›</button>
-  <img class="lightbox__image" src="" alt="">
-  <div class="lightbox__counter"></div>
-</div>
+<dialog class="lightbox" id="lightbox" aria-label="Photo gallery">
+  <button class="lightbox__close" aria-label="Close photo">&times;</button>
+  <button class="lightbox__prev" aria-label="Previous photo">‹</button>
+  <button class="lightbox__next" aria-label="Next photo">›</button>
+  <img class="lightbox__image" alt="">
+  <div class="lightbox__counter" aria-live="polite"></div>
+</dialog>
 
-<script define:vars={{ totalImages, initialCount }}>
-  const btn = document.getElementById('show-more-btn');
-  const gallery = document.getElementById('gallery');
-  let currentCount = initialCount;
-
-  const pngIndices = [37, 41, 43, 48, 52, 55, 56, 66];
-
-  function getImagePath(index) {
-    const num = index.toString().padStart(3, '0');
-    const ext = pngIndices.includes(index) ? 'png' : 'jpg';
-    return `/images/gallery/gallery-${num}.${ext}`;
-  }
-
-  // Lightbox functionality
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImage = lightbox?.querySelector('.lightbox__image');
-  const lightboxCounter = lightbox?.querySelector('.lightbox__counter');
-  const closeBtn = lightbox?.querySelector('.lightbox__close');
-  const prevBtn = lightbox?.querySelector('.lightbox__prev');
-  const nextBtn = lightbox?.querySelector('.lightbox__next');
-
-  let currentImageIndex = 1;
-
-  function openLightbox(index) {
-    currentImageIndex = index;
-    updateLightboxImage();
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
-  }
-
-  function updateLightboxImage() {
-    const imagePath = getImagePath(currentImageIndex);
-    lightboxImage.src = imagePath;
-    lightboxImage.alt = `Dickens & Ballsworth performance ${currentImageIndex}`;
-    lightboxCounter.textContent = `${currentImageIndex} / ${totalImages}`;
-  }
-
-  function showNextImage() {
-    currentImageIndex = currentImageIndex >= totalImages ? 1 : currentImageIndex + 1;
-    updateLightboxImage();
-  }
-
-  function showPrevImage() {
-    currentImageIndex = currentImageIndex <= 1 ? totalImages : currentImageIndex - 1;
-    updateLightboxImage();
-  }
-
-  // Add click handlers to gallery images
-  function addImageClickHandlers() {
-    const galleryImages = document.querySelectorAll('.gallery__image');
-    galleryImages.forEach(img => {
-      img.style.cursor = 'pointer';
-      img.addEventListener('click', (e) => {
-        const index = parseInt(e.target.dataset.index);
-        openLightbox(index);
-      });
-    });
-  }
-
-  // Initial setup
-  addImageClickHandlers();
-
-  // Close button
-  closeBtn?.addEventListener('click', closeLightbox);
-
-  // Navigation buttons
-  nextBtn?.addEventListener('click', showNextImage);
-  prevBtn?.addEventListener('click', showPrevImage);
-
-  // Click outside image to close
-  lightbox?.addEventListener('click', (e) => {
-    if (e.target === lightbox) {
-      closeLightbox();
-    }
+<script>
+  const photos = Array.from(document.querySelectorAll<HTMLButtonElement>('.gallery__item'));
+  const more = document.querySelector<HTMLButtonElement>('#show-more-btn');
+  more?.addEventListener('click', () => {
+    const hidden = photos.filter(photo => photo.hidden);
+    hidden.slice(0, 20).forEach(photo => photo.hidden = false);
+    more.hidden = hidden.length <= 20;
+    hidden[0]?.focus({ preventScroll: true });
+    hidden[0]?.scrollIntoView({ block: 'nearest' });
   });
 
-  // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('active')) return;
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
+  const image = dialog.querySelector('img')!;
+  const counter = dialog.querySelector('.lightbox__counter')!;
+  let current = 0;
 
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowRight') showNextImage();
-    if (e.key === 'ArrowLeft') showPrevImage();
+  function show(index: number) {
+    current = (index + photos.length) % photos.length;
+    const photo = photos[current].querySelector('img')!;
+    image.src = photo.src;
+    image.alt = photo.alt;
+    counter.textContent = `${current + 1} / ${photos.length}`;
+  }
+
+  photos.forEach((photo, index) => photo.addEventListener('click', () => {
+    show(index);
+    dialog.showModal();
+  }));
+  dialog.querySelector('.lightbox__close')!.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.lightbox__prev')!.addEventListener('click', () => show(current - 1));
+  dialog.querySelector('.lightbox__next')!.addEventListener('click', () => show(current + 1));
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
   });
-
-  // Show More button functionality
-  btn?.addEventListener('click', () => {
-    const remaining = totalImages - currentCount;
-    const toShow = Math.min(remaining, 20);
-
-    for (let i = currentCount; i < currentCount + toShow; i++) {
-      const div = document.createElement('div');
-      div.className = 'gallery__item';
-      div.dataset.index = i + 1;
-
-      const img = document.createElement('img');
-      img.src = getImagePath(i + 1);
-      img.alt = `Dickens & Ballsworth performance ${i + 1}`;
-      img.loading = 'lazy';
-      img.width = 400;
-      img.height = 300;
-      img.className = 'gallery__image';
-      img.dataset.index = i + 1;
-
-      div.appendChild(img);
-      gallery?.appendChild(div);
-    }
-
-    currentCount += toShow;
-
-    // Re-add click handlers to new images
-    addImageClickHandlers();
-
-    if (currentCount >= totalImages) {
-      btn.style.display = 'none';
-    }
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
   });
 </script>

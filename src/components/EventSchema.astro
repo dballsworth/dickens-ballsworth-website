@@ -11,6 +11,7 @@ const schema = {
   "@context": "https://schema.org",
   "@type": "MusicEvent",
   "name": `Dickens & Ballsworth at ${event.venue}`,
+  "image": new URL('/images/gallery/gallery-040.jpg', Astro.site).href,
   "startDate": event.startDate,
   "endDate": event.endDate,
   "location": {
@@ -20,9 +21,10 @@ const schema = {
   },
   "performer": {
     "@type": "MusicGroup",
+    "@id": new URL('/#band', Astro.site).href,
     "name": "Dickens & Ballsworth"
   }
 };
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />

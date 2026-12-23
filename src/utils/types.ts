@@ -3,14 +3,8 @@ export interface CalendarEvent {
   address: string;
   location: string; // Full location from calendar (without emoji)
   description?: string; // Event description with promotional text
-  startDate: string; // ISO 8601
-  endDate: string;   // ISO 8601
-  formattedDate: string; // "March 13th (Friday)"
+  startDate: string; // ISO timestamp or local YYYY-MM-DD
+  endDate: string;   // Exclusive for all-day events
+  allDay: boolean;
   timeRange: string; // "10:00 PM - 1:00 AM"
-  rawEvent: any; // Original event data
-}
-
-export interface ParsedCalendar {
-  events: CalendarEvent[];
-  updatedAt: string;
 }
