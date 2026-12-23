@@ -1,10 +1,20 @@
 ---
+import '@fontsource/archivo-black/latin-400.css';
 import '../styles/variables.css';
 import '../styles/global.css';
 
 const pageTitle = "Dickens & Ballsworth";
-const pageDescription = "Links to all our social media, shows, and more!";
-const siteUrl = 'https://dickensandballsworth.com';
+const pageDescription = "Find Dickens & Ballsworth show dates, official store, social profiles, press kit and booking information.";
+const siteUrl = Astro.site!.origin;
+const links = [
+  { label: 'Dates & Shows', href: '/dates-and-shows/' },
+  { label: 'Store', href: 'https://shop.dickensandballsworth.com/' },
+  { label: 'Instagram', href: 'https://www.instagram.com/dballsworth' },
+  { label: 'Facebook', href: 'https://www.facebook.com/dickensandballsworth' },
+  { label: 'Press Kit', href: '/press-kit/' },
+  { label: 'Book the Band', href: '/lets-talk/' },
+  { label: 'Venmo Us', href: 'https://www.venmo.com/u/edalessio' },
+];
 ---
 
 <!DOCTYPE html>
@@ -12,6 +22,9 @@ const siteUrl = 'https://dickensandballsworth.com';
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {import.meta.env.PUBLIC_REVIEW_BUILD && <meta name="robots" content="noindex, nofollow" />}
+  <link rel="canonical" href={new URL('/splash/', Astro.site)}>
+  <meta name="theme-color" content="#161317">
   <title>{pageTitle}</title>
   <meta name="description" content={pageDescription}>
 
@@ -19,152 +32,93 @@ const siteUrl = 'https://dickensandballsworth.com';
   <meta property="og:type" content="website">
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={pageDescription}>
-  <meta property="og:image" content={`${siteUrl}/images/hero-main.jpg`}>
-  <meta property="og:url" content={`${siteUrl}/splash`}>
+  <meta property="og:image" content={`${siteUrl}/images/gallery/gallery-040.jpg`}>
+  <meta property="og:url" content={`${siteUrl}/splash/`}>
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png">
 </head>
-<body class="splash-body">
-  <main class="splash-container">
-    <div class="splash-content">
-      <h1 class="splash-title">Dickens & Ballsworth</h1>
-      <p class="splash-tagline">You KNOW you want to get with us...</p>
-
-      <nav class="splash-links">
-        <a href="https://www.instagram.com/dballsworth" class="splash-btn" target="_blank" rel="noopener noreferrer">
-          Instagram
-        </a>
-        <a href="https://www.facebook.com/dickensandballsworth" class="splash-btn" target="_blank" rel="noopener noreferrer">
-          Facebook
-        </a>
-        <a href="/dates-and-shows" class="splash-btn">
-          Dates & Shows
-        </a>
-        <a href="/lets-talk" class="splash-btn">
-          Contact Us
-        </a>
-        <a href="https://www.venmo.com/u/edalessio" class="splash-btn" target="_blank" rel="noopener noreferrer">
-          Venmo Us
-        </a>
-      </nav>
+<body>
+  <main>
+    <div class="stage">
+      <img src="/images/gallery/gallery-040.jpg" width="1600" height="1200"
+        alt="Dickens & Ballsworth performing under pink stage lights" fetchpriority="high" />
     </div>
+    <h1><a href="/">Dickens <span>&amp;</span> Ballsworth</a></h1>
+    <p>You KNOW you want to get with us…</p>
 
-    <footer class="splash-footer">
-      <p>Copyright © 2026 Dickens & Ballsworth - All Rights Reserved</p>
-    </footer>
+    <nav aria-label="Band links">
+      {links.map(({ label, href }) => {
+        const external = href.startsWith('https://');
+        return (
+          <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+            {label}
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        );
+      })}
+    </nav>
   </main>
+  <footer>© {new Date().getFullYear()} Dickens &amp; Ballsworth</footer>
 </body>
 </html>
 
 <style>
-  .splash-body {
-    margin: 0;
-    padding: 0;
+  body {
     min-height: 100vh;
+    min-height: 100svh;
+    background: var(--ink);
+    color: white;
     display: flex;
     flex-direction: column;
-    background-color: var(--color-white);
+    justify-content: center;
+    text-align: center;
   }
 
-  .splash-container {
-    flex: 1;
+  main { width: min(100%, 36rem); margin-inline: auto; }
+  .stage {
+    height: clamp(9rem, 29svh, 16rem);
+    max-height: 54vw;
+    mask-image: linear-gradient(transparent, black 16%, black 76%, transparent);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 56%;
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
+  h1 {
+    color: white;
+    font-size: clamp(1.25rem, 7vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -.055em;
+    margin: .35rem 0;
+  }
+  h1 span, svg { color: var(--accent); }
+  p { color: #e0d8dd; font-size: 1rem; }
+
+  nav { margin: 1.4rem 1.25rem 0; }
+  nav a {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: var(--space-3xl) var(--space-lg);
-  }
-
-  .splash-content {
-    width: 100%;
-    max-width: 600px;
-    text-align: center;
-  }
-
-  .splash-title {
-    font-family: var(--font-primary);
-    font-size: 2.5rem;
+    min-height: clamp(3rem, 6.6svh, 3.65rem);
+    padding: .6rem 1.1rem;
+    border-bottom: 1px solid #433942;
     font-weight: bold;
-    color: var(--color-black);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin: 0 0 var(--space-md);
+    font-size: 1.05rem;
+    transition: background-color var(--transition-fast);
   }
-
-  .splash-tagline {
-    font-family: var(--font-primary);
-    font-size: 1rem;
-    color: var(--color-text-body);
-    margin: 0 0 var(--space-3xl);
-  }
-
-  .splash-links {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    width: 100%;
-  }
-
-  .splash-btn {
-    display: block;
-    width: 100%;
-    padding: var(--space-lg) var(--space-xl);
-    background-color: var(--color-brand-pink);
-    color: var(--color-white);
-    font-family: var(--font-primary);
-    font-size: 1.125rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    text-decoration: none;
-    letter-spacing: 0.05em;
-    border-radius: 4px;
-    transition: opacity var(--transition-fast);
-    text-align: center;
-  }
-
-  .splash-btn:hover {
-    opacity: 0.85;
-  }
-
-  .splash-footer {
-    margin-top: var(--space-3xl);
-    padding: var(--space-xl) 0;
-    text-align: center;
-    width: 100%;
-    background-color: var(--color-black);
-    color: var(--color-white);
-    font-size: 0.875rem;
-  }
-
-  .splash-footer p {
-    margin: 0;
-  }
-
-  @media (max-width: 768px) {
-    .splash-title {
-      font-size: 2rem;
-    }
-
-    .splash-tagline {
-      font-size: 0.9rem;
-    }
-
-    .splash-btn {
-      padding: var(--space-md) var(--space-lg);
-      font-size: 1rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .splash-title {
-      font-size: 1.75rem;
-    }
-
-    .splash-container {
-      padding: var(--space-xl) var(--space-md);
-    }
-  }
+  nav a[target="_blank"] svg { transform: rotate(-45deg); }
+  nav a:first-child { background: var(--accent); color: var(--ink); border: none; }
+  nav a:first-child svg { color: inherit; }
+  nav a:is(:hover, :focus-visible) { background: white; color: var(--ink); }
+  nav a:is(:hover, :focus-visible) svg { color: var(--berry); }
+  footer { color: #c7bac3; padding: 1.4rem 1rem; font-size: .85rem; }
 </style>

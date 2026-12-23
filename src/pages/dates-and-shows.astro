@@ -6,34 +6,40 @@ import EventCard from '../components/EventCard.astro';
 import { fetchCalendarEvents } from '../utils/calendar';
 
 const pageTitle = "Dates & Shows";
-const pageDescription = "If you know you know. If not, c'mon out. Then you'll know.";
+const pageDescription = "Find upcoming Dickens & Ballsworth shows, set times and venue directions in the Philadelphia area, Bucks County and Wilmington, Delaware.";
 
 // Fetch events on each request (with 1-hour cache)
-const events = await fetchCalendarEvents();
+const { events, status } = await fetchCalendarEvents();
+if (status === 'unavailable') {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '300');
+  Astro.response.headers.set('Cache-Control', 'no-store');
+}
 ---
 
 <Layout title={pageTitle} description={pageDescription}>
-  <section class="dates-section">
-    <div class="container" style="padding: var(--space-3xl) 0;">
-      <h1>Dates & Shows</h1>
-      <p class="tagline" style="font-size: var(--font-size-lg); margin-bottom: var(--space-2xl); font-style: italic;">
-        If you know you know. If not, c'mon out. Then you'll know.
-      </p>
+  <section class="dates-section container">
+      <p class="kicker">Dickens &amp; Ballsworth live</p>
+      <h1 class="page-title">Dates &amp; Shows</h1>
+      <p class="tagline">All times Eastern. Select a venue address for directions.</p>
 
-      {events.length > 0 ? (
+      {status === 'stale' && <p>These dates are from our last calendar update. Please confirm with the venue.</p>}
+      {status === 'unavailable' ? (
+        <p>We couldn’t load our show calendar. Please try again shortly or <a class="text-link" href="/lets-talk/">contact the band</a>.</p>
+      ) : events.length > 0 ? (
         <div class="events-list">
           {events.map(event => <EventCard event={event} />)}
         </div>
       ) : (
         <p>No upcoming shows scheduled. Check back soon!</p>
       )}
-    </div>
   </section>
 </Layout>
 
 <style>
+  .dates-section { padding-block: clamp(3rem, 6vw, 5rem); max-width: 1050px; }
+  .tagline { margin-bottom: 1.5rem; }
   .events-list {
-    max-width: 800px;
-    margin: 0 auto;
+    margin-top: 2rem;
   }
 </style>

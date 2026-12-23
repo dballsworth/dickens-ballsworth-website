@@ -1,15 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
+import PerformanceVideo from '../components/PerformanceVideo.astro';
+import { performances } from '../data/performances';
+
 const pageTitle = "Watch & Listen";
-const pageDescription = "Live recordings from our shows and video performances from Dickens & Ballsworth.";
+const pageDescription = "Watch Dickens & Ballsworth at Media Porchfest and hear the band’s Prince tribute from Wilmington, Delaware. Explore live videos and audio recordings.";
 ---
 
 <Layout title={pageTitle} description={pageDescription}>
   <!-- Hero Section - Dark Background -->
   <section class="listen-hero">
     <div class="container">
-      <h1 class="listen-hero__title">GIVE US A LISTEN</h1>
+      <p class="kicker">From the live archives</p>
+      <h1 class="page-title">Watch &amp; Listen</h1>
+      <div class="videos">
+        {performances.map((video, index) => <PerformanceVideo video={video} featured={index === 0} />)}
+      </div>
+      <p><a class="kit-link" href="https://www.youtube.com/@dickensballsworth5888" target="_blank" rel="noopener">More on YouTube ↗</a></p>
+      <a class="kit-link" href="/press-kit/">Booking the band? View the press kit →</a>
     </div>
   </section>
 
@@ -23,29 +32,10 @@ const pageDescription = "Live recordings from our shows and video performances f
         <iframe
           width="100%"
           height="300"
-          scrolling="no"
-          frameborder="no"
+          loading="lazy"
+          title="Dickens & Ballsworth live recordings on SoundCloud"
           allow="autoplay"
           src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1762565064&color=%23ff5500&auto_play=false&hide_related=true&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true"
-        ></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- Vimeo Section - Prince Tribute -->
-  <section class="media-section media-section--light">
-    <div class="container">
-      <h2 class="media-section__heading">HIS ROYAL PURPLENESS</h2>
-      <p class="media-section__tagline">Recorded at The Grand Opera House, Wilmington, Delaware COVID-19 Livestream Fundraiser</p>
-
-      <div class="media-embed media-embed--video">
-        <iframe
-          src="https://player.vimeo.com/video/906416612?h=aaec3d8f5c&autoplay=0&title=0&portrait=0&byline=0&badge=0&loop=0&muted=0&controls=1"
-          width="640"
-          height="360"
-          frameborder="0"
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowfullscreen
         ></iframe>
       </div>
     </div>
@@ -61,8 +51,8 @@ const pageDescription = "Live recordings from our shows and video performances f
         <iframe
           width="100%"
           height="300"
-          scrolling="no"
-          frameborder="no"
+          loading="lazy"
+          title="Dickens & Ballsworth cover performance on SoundCloud"
           allow="autoplay"
           src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/1178326345&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true"
         ></iframe>
@@ -73,26 +63,20 @@ const pageDescription = "Live recordings from our shows and video performances f
 
 <style>
   .listen-hero {
-    background-color: var(--color-black);
-    padding: var(--space-3xl) 0 var(--space-xl);
+    background-color: var(--ink);
+    padding: clamp(3rem, 6vw, 5rem) 0 0;
     text-align: center;
   }
 
-  .listen-hero__title {
-    font-family: var(--font-heading);
-    font-size: 2.375rem;
-    color: var(--color-brand-pink);
-    text-transform: uppercase;
-    margin: 0;
-    letter-spacing: 0.05em;
-  }
+  .listen-hero .page-title { color: white; }
+  .listen-hero .kicker { color: var(--accent); }
 
   .media-section {
     padding: var(--space-3xl) 0;
   }
 
   .media-section--dark {
-    background-color: var(--color-black);
+    background-color: var(--ink);
   }
 
   .media-section--light {
@@ -128,7 +112,6 @@ const pageDescription = "Live recordings from our shows and video performances f
   .media-embed {
     max-width: 900px;
     margin: 0 auto;
-    padding: 0 var(--space-lg);
   }
 
   .media-embed iframe {
@@ -136,25 +119,27 @@ const pageDescription = "Live recordings from our shows and video performances f
     border-radius: 4px;
   }
 
-  .media-embed--video {
-    position: relative;
-    padding-bottom: 56.25%; /* 16:9 aspect ratio */
-    height: 0;
-    overflow: hidden;
+  .videos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: var(--space-xl) auto var(--space-lg);
+    display: grid;
+    gap: var(--space-xl);
+    text-align: left;
+    color: white;
   }
 
-  .media-embed--video iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+  .kit-link {
+    display: inline-block;
+    padding: .5rem 0;
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
+
+  iframe { border: none; }
 
   @media (max-width: 768px) {
-    .listen-hero__title {
-      font-size: 2rem;
-    }
+    .videos { grid-template-columns: 1fr; margin-top: 2rem; }
 
     .media-section {
       padding: var(--space-xl) 0;
@@ -169,8 +154,5 @@ const pageDescription = "Live recordings from our shows and video performances f
       padding: 0 var(--space-md);
     }
 
-    .media-embed {
-      padding: 0 var(--space-md);
-    }
   }
 </style>

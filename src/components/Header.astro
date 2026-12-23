@@ -1,5 +1,5 @@
 ---
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
 <header class="header">
@@ -8,7 +8,7 @@ const currentPath = Astro.url.pathname;
       <img src="/images/logo.png" alt="Dickens & Ballsworth" class="header__logo" width="200" height="85">
     </a>
 
-    <button class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false">
+    <button class="mobile-menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
       <span class="hamburger-line"></span>
@@ -17,48 +17,39 @@ const currentPath = Astro.url.pathname;
     <nav class="nav" id="main-nav">
       <ul class="nav__list">
         <li><a href="/" class="nav__link" aria-current={currentPath === '/' ? 'page' : undefined}>About D&B</a></li>
-        <li><a href="/dates-and-shows" class="nav__link" aria-current={currentPath === '/dates-and-shows' ? 'page' : undefined}>Dates & Shows</a></li>
-        <li><a href="/watch-and-listen" class="nav__link" aria-current={currentPath === '/watch-and-listen' ? 'page' : undefined}>Watch & Listen</a></li>
-        <li><a href="/lets-talk" class="nav__link" aria-current={currentPath === '/lets-talk' ? 'page' : undefined}>Let's Talk</a></li>
+        <li><a href="/dates-and-shows/" class="nav__link" aria-current={currentPath === '/dates-and-shows' ? 'page' : undefined}>Dates & Shows</a></li>
+        <li><a href="/watch-and-listen/" class="nav__link" aria-current={currentPath === '/watch-and-listen' ? 'page' : undefined}>Watch & Listen</a></li>
+        <li><a href="/press-kit/" class="nav__link" aria-current={currentPath === '/press-kit' ? 'page' : undefined}>Press Kit</a></li>
         <li><a href="https://shop.dickensandballsworth.com/" class="nav__link" target="_blank" rel="noopener noreferrer">D&B Store</a></li>
+        <li><a href="/lets-talk/" class="nav__link nav__book" aria-current={currentPath === '/lets-talk' ? 'page' : undefined}>Book the band</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <script>
-  // Mobile menu toggle functionality
-  const menuToggle = document.querySelector('.mobile-menu-toggle');
-  const nav = document.querySelector('#main-nav');
+  const toggle = document.querySelector<HTMLButtonElement>('.mobile-menu-toggle')!;
+  const nav = document.querySelector<HTMLElement>('#main-nav')!;
 
-  menuToggle?.addEventListener('click', () => {
-    const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true';
-    menuToggle.setAttribute('aria-expanded', (!isExpanded).toString());
-    menuToggle.classList.toggle('active');
-    nav?.classList.toggle('active');
+  function setOpen(open: boolean) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.classList.toggle('active', open);
+    nav.classList.toggle('active', open);
+  }
 
-    // Prevent body scroll when menu is open
-    document.body.style.overflow = isExpanded ? '' : 'hidden';
-  });
-
-  // Close menu when clicking a link
-  const navLinks = document.querySelectorAll('.nav__link');
-  navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      menuToggle?.classList.remove('active');
-      nav?.classList.remove('active');
-      menuToggle?.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-    });
-  });
-
-  // Close menu when clicking outside
-  document.addEventListener('click', (e) => {
-    if (!nav?.contains(e.target as Node) && !menuToggle?.contains(e.target as Node)) {
-      menuToggle?.classList.remove('active');
-      nav?.classList.remove('active');
-      menuToggle?.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('active')));
+  nav.addEventListener('click', () => setOpen(false));
+  function closeOutside(event: Event) {
+    if (nav.classList.contains('active') && event.target instanceof Node &&
+        !nav.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+  }
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('active')) {
+      setOpen(false);
+      toggle.focus();
     }
   });
+  matchMedia('(max-width: 768px)').addEventListener('change', () => setOpen(false));
 </script>

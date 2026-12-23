@@ -4,7 +4,7 @@
   functions = "netlify/functions"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "24"
 
 # Redirects from old URL structure
 [[redirects]]
@@ -14,7 +14,12 @@
 
 [[redirects]]
   from = "/dates-%26-shows"
-  to = "/dates-and-shows"
+  to = "/dates-and-shows/"
+  status = 301
+
+[[redirects]]
+  from = "/watch-%26-listen"
+  to = "/watch-and-listen/"
   status = 301
 
 [[redirects]]
@@ -27,7 +32,7 @@
 [[headers]]
   for = "/images/*"
   [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+    Cache-Control = "public, max-age=3600, must-revalidate"
 
 # Security headers
 [[headers]]
