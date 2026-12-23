@@ -10,6 +10,8 @@ export default defineConfig({
   site: 'https://dickensandballsworth.com',
   adapter: netlify(),
   vite: {
+    // Keep the calendar parser, time zones and HTML sanitizer inside the function bundle.
+    ssr: { noExternal: true },
     define: { 'import.meta.env.PUBLIC_REVIEW_BUILD': JSON.stringify(review) },
   },
   compressHTML: true,
