@@ -53,6 +53,26 @@ export const shout = {
   uploadDate: '2026-12-23T09:05:22-05:00',
 } as const;
 
+export const underPressure = {
+  provider: 'vimeo',
+  id: '1257682576',
+  title: 'Under Pressure',
+  caption: 'Delaware State Parks Summer Concert Series at Killens Pond State Park',
+  poster: '/videos/under-pressure.jpg',
+  duration: 'PT12S',
+  uploadDate: '2026-12-23T15:20:27-05:00',
+} as const;
+
+export const firework = {
+  provider: 'vimeo',
+  id: '1257682575',
+  title: 'Firework',
+  caption: 'Live at a backyard birthday party with fireworks overhead',
+  poster: '/videos/firework-balanced.jpg',
+  duration: 'PT23S',
+  uploadDate: '2026-12-23T15:20:27-05:00',
+} as const;
+
 export const prince: Performance = {
   provider: 'vimeo',
   id: '906416612',

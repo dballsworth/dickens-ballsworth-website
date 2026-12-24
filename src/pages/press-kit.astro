@@ -1,7 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import GigStories from '../components/GigStories.astro';
 import PerformanceVideo from '../components/PerformanceVideo.astro';
-import { porchfestHighlight, shout, prince, videoSource } from '../data/performances';
+import { porchfestHighlight, shout, underPressure, firework, prince, videoSource } from '../data/performances';
 
 const description = 'Book Dickens & Ballsworth for festivals, venues and parties in Philadelphia, Bucks County and Wilmington, DE. Five musicians, live sound and lighting included.';
 const songs = [
@@ -17,7 +18,7 @@ const photos = [
   { file: 'gallery-051.jpg', alt: 'The crowd seen from the stage at a Dickens & Ballsworth show' },
   { file: 'gallery-046.jpg', alt: 'All five members of Dickens & Ballsworth singing together around an acoustic guitar' },
 ];
-const videos = [porchfestHighlight, shout].map(video => ({
+const videos = [porchfestHighlight, shout, underPressure, firework].map(video => ({
   '@type': 'VideoObject',
   name: 'Dickens & Ballsworth · ' + video.title,
   description: video.caption,
@@ -81,6 +82,8 @@ const videos = [porchfestHighlight, shout].map(video => ({
       </ol>
     </div>
   </section>
+
+  <GigStories />
 
   <section class="container encore" id="prince">
     <PerformanceVideo video={prince} compact playback="embed" />
